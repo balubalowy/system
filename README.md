@@ -13,20 +13,7 @@ B-Core is a serverless Progressive Web App (PWA) built to manage daily tasks, re
 ## Interface previews
 
 Desktop views:
-<p align="center">
-  <img src="docs/desktop_1.png" width="800" alt="B-Core main dashboard">
-</p>
-<p align="center">
-  <img src="docs/desktop_2.png" width="49%" alt="B-Core secondary desktop view">
-  <img src="docs/desktop_3.png" width="49%" alt="B-Core third desktop view">
-</p>
-
-Mobile PWA views:
-<p align="center">
-  <img src="docs/mobile_1.jpg" width="300" alt="B-Core mobile view 1">
-  &nbsp;&nbsp;&nbsp;
-  <img src="docs/mobile_2.jpg" width="300" alt="B-Core mobile view 2">
-</p>
+tba
 
 ## System architecture
 
