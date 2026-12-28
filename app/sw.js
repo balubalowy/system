@@ -1,4 +1,4 @@
-// sw.js — Service Worker for B-Core PWA
+// sw.js - Service Worker for B-Core PWA
 // Handles push notifications and notification click events
 
 // Firebase Messaging integration for background push
@@ -31,7 +31,7 @@ messaging.onBackgroundMessage((payload) => {
     return self.registration.showNotification(title, options);
 });
 
-// Handle notification click — open the relevant page
+// Handle notification click - open the relevant page
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
     const url = event.notification.data?.url || 'index.html';
@@ -63,7 +63,7 @@ self.addEventListener('message', (event) => {
 });
 
 // Basic offline cache (optional, lightweight)
-const CACHE_NAME = 'bcore-v1';
+const CACHE_NAME = 'bcore-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
     event.waitUntil(self.clients.claim());

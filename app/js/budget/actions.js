@@ -65,7 +65,8 @@ function populateEditForm(txn) {
     const btn = document.getElementById('btn-add-txn');
     if (btn) {
         btn.innerHTML = '<i data-lucide="save" style="width:14px; height:14px; vertical-align:middle; margin-right:4px;"></i> Zapisz';
-        btn.style.background = '#0A84FF';
+        btn.style.background = '#3b82f6';
+        btn.style.color = '#ffffff';
     }
 }
 
@@ -133,7 +134,8 @@ export function initBudgetActions(getState) {
             const btn = document.getElementById('btn-add-txn');
             if (btn) {
                 btn.innerHTML = '<i data-lucide="plus" style="width:14px; height:14px; vertical-align:middle; margin-right:4px;"></i> Dodaj';
-                btn.style.background = 'var(--accent-primary)';
+                btn.style.background = '';
+                btn.style.color = '';
             }
         } else {
             const newRef = db.ref(`${USER_NODE}${dbNode}/${category}`).push();

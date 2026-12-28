@@ -1,7 +1,7 @@
 // app/js/budget/budget.js
 // Punkt wejścia modułu budżetu: integracja danych Firebase, nawigacja kategorii i widoki
 import { db, USER_NODE } from '../core/firebase.js';
-import { initWishlistEngine } from '../inbox/ideas.js';
+import { initWishlistEngine } from './wishlist.js';
 import { EXPENSE_CATS, INCOME_CATS, INV_CATS } from './constants.js';
 import { getFlatData } from './calculations.js';
 import { renderSummaryView } from './summary_view.js';
@@ -129,17 +129,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    const onError = (err) => {
+        const main = document.getElementById('exp-main');
+        if (main) main.innerHTML = `<div class="state-box is-error">Błąd odczytu danych z Firebase: ${err.message}</div>`;
+    };
+
     db.ref(USER_NODE + 'expenses').on('value', snap => {
         allExpenses = snap.val() || {};
         syncRealizedRecurringItems('expenses', allExpenses);
         loaded++;
         checkRender();
-    });
+    }, onError);
     db.ref(USER_NODE + 'incomes').on('value', snap => {
         allIncomes = snap.val() || {};
         syncRealizedRecurringItems('incomes', allIncomes);
         loaded++;
         checkRender();
-    });
-    db.ref(USER_NODE + 'investments').on('value', snap => { allInvestments = snap.val() || {}; loaded++; checkRender(); });
+    }, onError);
+    db.ref(USER_NODE + 'investments').on('value', snap => { allInvestments = snap.val() || {}; loaded++; checkRender(); }, onError);
 });

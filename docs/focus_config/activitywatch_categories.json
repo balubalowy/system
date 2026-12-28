@@ -28,10 +28,10 @@
     },
     {
       "id": 3,
-      "name": ["Studia AG2", "Kod i Analiza Danych"],
+      "name": ["Studia AG2", "Kod, AI i Analiza Danych"],
       "rule": {
         "type": "regex",
-        "regex": "Code\\.exe|python|jupyter|rstudio|gretl|colab|kaggle|pandas|numpy|statsmodels|scikit|sql|powerbi|PBIDesktop",
+        "regex": "Code\\.exe|Antigravity|gemini\\.google\\.com|aistudio\\.google\\.com|perplexity|ollama|github\\.com|python|jupyter|rstudio|gretl|colab|kaggle|pandas|numpy|statsmodels|scikit|sql|powerbi|PBIDesktop",
         "ignore_case": true
       },
       "data": {
@@ -54,10 +54,10 @@
     },
     {
       "id": 5,
-      "name": ["System i Finanse"],
+      "name": ["System, Organizacja i Meteo"],
       "rule": {
         "type": "regex",
-        "regex": "B-Core|budget\\.html|alior|xtb|obligacje|nbp\\.pl",
+        "regex": "B-Core|balubalowy\\.github\\.io|calendar\\.google\\.com|meteo\\.pl|music\\.youtube\\.com|budget\\.html|alior|xtb|obligacje|nbp\\.pl",
         "ignore_case": true
       },
       "data": {
@@ -83,7 +83,7 @@
       "name": ["Rozpraszacze"],
       "rule": {
         "type": "regex",
-        "regex": "facebook\\.com|instagram\\.com|tiktok\\.com|twitter\\.com|x\\.com|wykop\\.pl|reddit\\.com|youtube\\.com/shorts|netflix|twitch",
+        "regex": "facebook\\.com|instagram\\.com|tiktok\\.com|twitter\\.com|x\\.com|wykop\\.pl|reddit\\.com|youtube\\.com/shorts|netflix|twitch|polsatnews\\.pl|spaceweatherlive\\.com|solarham\\.com|polskiastrobloger\\.pl",
         "ignore_case": true
       },
       "data": {

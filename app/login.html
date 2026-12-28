@@ -1,100 +1,44 @@
 <!DOCTYPE html>
-<html lang="pl" data-theme="dark">
+<html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Logowanie - B-Core</title>
-    <!-- PWA -->
-    <link rel="manifest" href="manifest.json?v=2">
-    <meta name="theme-color" content="#1C1C1E">
-    <link rel="icon" type="image/png" href="icons/icon-512.png">
-    <link rel="apple-touch-icon" href="icons/icon-512.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=20.1">
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-messaging-compat.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        .login-wrapper {
-            display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh;
-            background: var(--bg-primary); padding: var(--space-4);
-        }
-        .login-box {
-            background: var(--bg-secondary); border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md); padding: var(--space-6); width: 100%; max-width: 400px;
-            box-shadow: var(--elevation-2);
-        }
-        .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-        .form-group input { 
-            background: var(--bg-tertiary); border: 1px solid var(--border-strong);
-            color: var(--text-primary); padding: 12px; border-radius: var(--radius-sm); font-size: 1rem;
-            outline: none; transition: border-color 0.2s;
-        }
-        .form-group input:focus { border-color: var(--accent-primary); }
-    </style>
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-505S145DR8"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-505S145DR8');
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logowanie - B-Core</title>
+  <link rel="manifest" href="manifest.json?v=3">
+  <meta name="theme-color" content="#121212">
+  <link rel="icon" type="image/png" href="icons/icon-512.png">
+  <link rel="apple-touch-icon" href="icons/icon-512.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css?v=21">
+  <link rel="stylesheet" href="css/login.css?v=21">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
 </head>
 <body>
-    <div class="login-wrapper">
-        <div style="margin-bottom: 40px; text-align: center; color: var(--text-secondary);">
-            <i data-lucide="shield-alert" style="width: 48px; height: 48px; margin-bottom:12px; color: var(--accent-primary);"></i>
-            <h1 style="font-size: 1.5rem; color: var(--text-primary);">Dostęp Zablokowany</h1>
-            <p style="margin-top: 8px;">Autoryzuj sesję, by wejść do B-Core.<br><span style="font-size:0.8rem;">(Pierwsze logowanie rejestruje Twoje urządzenie)</span></p>
+  <main class="login-wrapper">
+    <section class="login-box" aria-label="Logowanie do B-Core">
+      <div class="login-head">
+        <h1><i data-lucide="lock"></i> B-Core</h1>
+        <p>Zaloguj się kontem Firebase, aby otworzyć Pulpit i Budżet.</p>
+      </div>
+      <form id="login-form">
+        <div class="login-field">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" class="field-input" placeholder="adres@email.pl" autocomplete="username" required>
         </div>
-        <div class="login-box">
-            <div class="form-group">
-                <label style="font-size: 0.9rem; color: var(--text-secondary);">Identyfikator (E-mail)</label>
-                <input type="email" id="email" placeholder="Twój główny adres email">
-            </div>
-            <div class="form-group">
-                <label style="font-size: 0.9rem; color: var(--text-secondary);">Klucz Dostępu (Hasło)</label>
-                <input type="password" id="password" placeholder="Bezpieczne hasło do bazy">
-            </div>
-            <button id="login-btn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px; font-size: 1rem; margin-bottom: 12px;">Wprowadź Kod</button>
-            <div id="msg" style="color: var(--accent-danger); font-size: 0.85rem; text-align: center; min-height: 20px;"></div>
+        <div class="login-field">
+          <label for="password">Hasło</label>
+          <input type="password" id="password" class="field-input" placeholder="Hasło do Firebase" autocomplete="current-password" required>
         </div>
-    </div>
-    
-    <script type="module">
-        import { db, USER_NODE, auth } from './js/core/firebase.js';
-        lucide.createIcons();
+        <button type="submit" id="login-btn" class="btn btn-primary login-submit">Zaloguj</button>
+        <div id="login-msg" class="login-msg" role="alert"></div>
+      </form>
+    </section>
+  </main>
 
-        // Obsluga logowania do Firebase Auth
-        const handleLogin = () => {
-            const email = document.getElementById('email').value.trim();
-            const pass = document.getElementById('password').value.trim();
-            if (!email || !pass) return;
-
-            const msg = document.getElementById('msg');
-            msg.innerText = "Deszyfrowanie autoryzacji...";
-            msg.style.color = "var(--text-secondary)";
-            
-            auth.signInWithEmailAndPassword(email, pass)
-                .then(() => {
-                    window.location.replace('index.html');
-                })
-                .catch(e => {
-                    msg.innerText = `Odrzucono: ${e.message || "Brak autoryzacji do Systemu."}`; 
-                    msg.style.color = "var(--accent-danger)";
-                });
-        };
-
-        document.getElementById('login-btn').onclick = handleLogin;
-        document.getElementById('password').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') handleLogin();
-        });
-        document.getElementById('email').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') handleLogin();
-        });
-    </script>
+  <script type="module" src="js/core/login.js?v=21"></script>
 </body>
 </html>

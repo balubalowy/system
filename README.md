@@ -2,31 +2,28 @@
 
 Live app: [balubalowy.github.io/system](https://balubalowy.github.io/system/)
 
-B-Core is a serverless Progressive Web App (PWA) built to manage daily tasks, recurring budgets, Google Calendar schedules, and spaced-repetition (SRS) study notes in one interface. It runs on GitHub Pages with Vanilla JavaScript ES6 modules, Firebase Realtime Database, and scheduled GitHub Actions push notifications.
+B-Core is a lightweight, single-user Progressive Web App (PWA) designed for low-friction daily execution (ADHD-friendly task focus) and personal budget tracking. It runs statically on GitHub Pages using Vanilla ES6 modules, Firebase Realtime Database, Firebase Authentication, and scheduled GitHub Actions push notifications.
+
+## Modules
+
+- **Tasks Dashboard (`app/index.html`)**: single-column monochrome workspace built around one active task (`Teraz`) with an inline focus timer (`5m` / `15m` / `25m`), a strict limit of 3 daily tasks (`Na dziś`), a 3-state energy filter (`Niska` / `Średnia` / `Wysoka`), inline quick capture with a 2-minute first step, and collapsible backlog and completed lists.
+- **Budget & Investments (`app/budget.html`)**: income, expenses, investment portfolio balances, automatic recurring transaction rollover, cash-flow projection chart (1M to 10Y horizon), and a deferred wishlist.
 
 ## Tech stack
 
-- **Frontend:** Vanilla HTML5, CSS3 (6 switchable themes via CSS variables), modular ES6 JavaScript, and a Service Worker (`app/sw.js`) for offline caching and PWA installability.
-- **Database and auth:** Firebase Realtime Database, Firebase Authentication (restricted by email in security rules), and Firebase Cloud Messaging (FCM) for push alerts.
-- **Automation:** GitHub Actions running a Node.js 18 script (`.github/scripts/check-and-notify.js`) three times a day (`05:00`, `11:00`, `17:00` UTC) via `firebase-admin` and `googleapis`.
-
-## Interface previews
-
-Desktop views:
-tba
+- **Frontend:** Vanilla HTML5, modular CSS3 (monochrome high-contrast interface), ES6 JavaScript modules, Lucide icons, Chart.js, and Service Worker (`app/sw.js`) for PWA installability and push alerts.
+- **Backend / cloud:** Firebase Realtime Database (`users/bartek/`), Firebase Authentication (email/password gate), and Firebase Cloud Messaging (FCM).
+- **Scheduled alerts:** GitHub Actions cron workflow (`.github/workflows/notify.yml`) executing `.github/scripts/check-and-notify.js` for open daily tasks and upcoming expenses.
 
 ## System architecture
 
 ```mermaid
 graph TD
     subgraph "User devices (PWA)"
-        PC["Desktop / Laptop"]
-        Mobile["Phone / Tablet"]
+        UI["Pulpit (Tasks) & Budget"]
         SW["Service Worker (app/sw.js)"]
-        PC <-->|Read / Write| FB[("Firebase Realtime DB")]
-        Mobile <-->|Read / Write| FB
-        PC -->|Store FCM token| FB
-        Mobile -->|Store FCM token| FB
+        UI <-->|Auth + RTDB| FB[("Firebase Realtime DB")]
+        UI -->|Store FCM token| FB
     end
 
     subgraph "Firebase Cloud"
@@ -34,17 +31,16 @@ graph TD
         FCM(("Firebase Cloud Messaging"))
     end
 
-    subgraph "Scheduled backend (GitHub Actions)"
+    subgraph "Scheduled worker (GitHub Actions)"
         CRON{"Cron: 05:00, 11:00, 17:00 UTC"}
-        NODE["check-and-notify.js (Node.js)"]
+        NODE["check-and-notify.js"]
         CRON --> NODE
-        NODE -->|Query tasks and tokens| FB
-        NODE -->|Dispatch push payload| FCM
+        NODE -->|Query tasks_v2 and expenses| FB
+        NODE -->|Send push payload| FCM
     end
 
     FCM -->|Push alert| SW
-    SW -.->|Display notification| Mobile
-    SW -.->|Display notification| PC
+    SW -.->|Display notification| UI
 ```
 
 ## Directory layout
@@ -52,37 +48,30 @@ graph TD
 ```text
 .
 ├── app/
-│   ├── index.html               # Main dashboard (tasks, calendar, routines, timers, charts)
-│   ├── inbox.html               # Task and idea capture view
-│   ├── budget.html              # Personal budget and recurring transaction rollover
-│   ├── knowledge.html           # Learning tracks and SRS flashcards
-│   ├── login.html               # Firebase Auth gate
-│   ├── manifest.json            # PWA web manifest
-│   ├── sw.js                    # Service Worker (cache and FCM push handler)
-│   ├── css/                     # Theme variables and responsive layouts
+│   ├── index.html                  # Tasks dashboard (Now + max 3 Today + Backlog)
+│   ├── budget.html                 # Budget, cash-flow chart, investments, wishlist
+│   ├── login.html                  # Firebase Auth login screen
+│   ├── manifest.json               # PWA manifest
+│   ├── sw.js                       # Service Worker (FCM push handler)
+│   ├── css/
+│   │   ├── base.css                # Monochrome tokens, topbar, controls, modals
+│   │   ├── tasks.css               # Tasks dashboard and inline focus timer layout
+│   │   ├── budget.css              # Budget grid, tables, wishlist styling
+│   │   └── login.css               # Login view styling
 │   └── js/
-│       ├── core/                # Firebase init, local data bridge, utilities
-│       ├── dashboard/           # Calendar views, charts, education, routines, timers
-│       ├── inbox/               # Task and idea CRUD modules
-│       ├── budget/              # Budget actions, calculations, charts, transaction views
-│       ├── knowledge/           # Learning modules, parser, skill tree UI, SRS engine
-│       ├── notifications/       # Push notification and settings management
-│       └── ui/                  # Responsive layout and sidebar controls
+│       ├── core/                   # firebase.js, global.js, login.js, utils.js
+│       ├── tasks/                  # store.js, timer.js, render.js, main.js
+│       ├── budget/                 # budget.js, actions.js, calculations.js, chart.js,
+│       │                           # constants.js, summary_view.js, transaction_view.js, wishlist.js
+│       └── notifications/          # notifications.js, settings.js
 ├── .github/
-│   ├── scripts/                 # check-and-notify.js (Node.js FCM dispatcher)
-│   └── workflows/               # notify.yml (scheduled and manual runs)
-├── docs/                        # Interface screenshots and note templates
-└── index.html                   # Root redirect to app/
+│   ├── scripts/check-and-notify.js # Node.js FCM notification dispatcher
+│   └── workflows/notify.yml        # Scheduled push workflow
+└── index.html                      # Root redirect to app/
 ```
 
 ## Security and deployment
 
-- This instance is single-user by design: Firebase Realtime Database security rules restrict `/users/` access to the owner's authenticated account.
-- Push notification automation relies on `FIREBASE_SERVICE_ACCOUNT` stored in **GitHub Repository Secrets**.
-- Local operational files and data exports stay under `.private/` and `dane/` (excluded in `.gitignore`).
-
-## Planned work
-
-- Audit PWA performance and accessibility with Lighthouse.
-- Refactor the calendar view to a responsive CSS Grid layout.
-- Decouple single-user rules if multi-account support is added later.
+- Single-user architecture: Firebase Realtime Database rules restrict `/users/bartek/` to the authenticated owner account.
+- Push automation uses `FIREBASE_SERVICE_ACCOUNT` stored in GitHub Repository Secrets.
+- Local operational files remain in `.private/` (excluded in `.gitignore`).

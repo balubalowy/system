@@ -1,0 +1,167 @@
+/* app/css/budget.css - Budzet i inwestycje (styl monochromatyczny) */
+
+.budget-shell { max-width: 1280px; margin: 0 auto; padding: var(--space-5) var(--space-4) 56px; }
+
+.budget-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.budget-head h1 { font-size: 18px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.01em; }
+.budget-head p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+.expense-grid { display: grid; grid-template-columns: 300px 1fr; gap: var(--space-4); min-height: calc(100vh - 210px); }
+
+.expense-sidebar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.expense-main {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  overflow-x: auto;
+}
+
+.expense-cat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: left;
+}
+.expense-cat-btn:hover { background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary); }
+.expense-cat-btn.active { background: var(--bg-tertiary); border-color: var(--border-strong); color: var(--text-strong); font-weight: 600; }
+
+.sidebar-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 12px 6px 4px;
+}
+
+.expense-add-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 10px;
+  background: var(--bg-page);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.expense-add-row input, .expense-add-row select {
+  flex: 1;
+  min-width: 100px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-strong);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  padding: 7px 9px;
+  outline: none;
+}
+.expense-add-row input:focus, .expense-add-row select:focus { border-color: var(--border-focus); }
+.expense-add-row input[type="number"] { max-width: 120px; }
+.expense-add-row input[type="date"] { max-width: 140px; }
+.expense-add-row button {
+  padding: 7px 14px;
+  background: var(--invert-bg);
+  color: var(--invert-fg);
+  border: 1px solid var(--invert-bg);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.expense-add-row button:hover { background: #ffffff; }
+
+.expense-table { width: 100%; border-collapse: collapse; }
+.expense-table th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+}
+.expense-table td { padding: 8px 10px; font-size: 13px; color: var(--text-primary); border-bottom: 1px solid #1f1f1f; vertical-align: middle; }
+.expense-table tr:hover td { background: var(--bg-elevated); }
+
+.expense-delete-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; opacity: 0.55; padding: 4px; }
+.expense-delete-btn:hover { opacity: 1; color: var(--accent-warning); }
+
+.expense-summary-bar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+.expense-summary-card {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 150px;
+  flex: 1;
+}
+.expense-summary-card .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+.expense-summary-card .value { font-size: 18px; font-weight: 700; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.status-badge { font-size: 11px; padding: 2px 8px; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap; }
+.status-realized { background: rgba(43, 191, 113, 0.14); color: #2bbf71; border: 1px solid rgba(43, 191, 113, 0.35); }
+.status-planned { background: rgba(245, 158, 11, 0.14); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.35); }
+.row-planned { opacity: 0.68; }
+
+.toggle-switch { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; color: var(--text-secondary); }
+.toggle-switch input { display: none; }
+.toggle-slider { width: 32px; height: 18px; background: #2c2c2c; border-radius: 10px; position: relative; transition: background 0.15s; }
+.toggle-slider::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: #e5e5e5; border-radius: 50%; transition: left 0.15s; }
+.toggle-switch input:checked + .toggle-slider { background: #2bbf71; }
+.toggle-switch input:checked + .toggle-slider::after { left: 16px; }
+
+.horizon-selector { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.horizon-btn { background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text-secondary); font-family: inherit; font-size: 12px; padding: 3px 8px; cursor: pointer; }
+.horizon-btn:hover { background: var(--bg-hover); color: var(--text-strong); }
+.horizon-btn.active { background: var(--invert-bg); border-color: var(--invert-bg); color: var(--invert-fg); font-weight: 700; }
+
+/* SKRZYNKA MARZEN */
+.wishlist-section { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle); max-width: 620px; }
+.wishlist-section h2 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.wishlist-form { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.wishlist-form .field-input { flex: 1; min-width: 160px; }
+.wishlist-price-input { max-width: 110px; }
+.wishlist-list { display: flex; flex-direction: column; gap: 6px; }
+.wishlist-item { padding: 8px 10px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+
+@media (max-width: 860px) {
+  .expense-grid { grid-template-columns: 1fr; min-height: auto; }
+  .expense-sidebar { max-height: 240px; }
+}
