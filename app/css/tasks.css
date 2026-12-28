@@ -49,7 +49,10 @@
 }
 .capture-primary-row { display: flex; gap: 8px; }
 .capture-primary-row .field-input { flex: 1; font-size: 14px; padding: 9px 11px; }
-.capture-meta-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.capture-meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.capture-meta-row > .field-input { flex: 1 1 220px; }
+.custom-time-group { display: inline-flex; gap: 6px; align-items: center; }
+.custom-time-input { width: 76px; }
 .capture-actions { display: flex; gap: 6px; }
 
 /* SEKCJE */
@@ -130,7 +133,8 @@
 }
 
 .edit-form { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.edit-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.edit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.edit-row > input[name="firstStep"] { flex: 1 1 180px; }
 .edit-actions { display: flex; gap: 6px; justify-content: flex-end; }
 
 /* SEKCJE ZWIJANE */
@@ -140,10 +144,8 @@
 
 @media (max-width: 640px) {
   .tasks-shell { padding: 12px 10px 56px; }
-  .capture-meta-row { grid-template-columns: 1fr auto; }
-  .capture-actions { grid-column: 1 / -1; }
+  .capture-actions { width: 100%; }
   .capture-actions .btn { flex: 1; }
   .task-row { flex-direction: column; gap: 8px; }
   .task-btns { width: 100%; justify-content: flex-end; }
-  .edit-row { grid-template-columns: 1fr; }
 }

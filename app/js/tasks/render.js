@@ -1,16 +1,33 @@
 // app/js/tasks/render.js
 // Renderowanie Pulpitu zadan: karta TERAZ, limit 3 Na dzis, kolejka i ukonczone
-import { escapeHTML } from '../core/utils.js';
+import { escapeHTML, formatDuration, PRESET_MINUTES } from '../core/utils.js';
 
 function renderInlineEditForm(task) {
+  const mins = Number(task.estMinutes) || 15;
+  const isPreset = PRESET_MINUTES.includes(mins);
+  const customUnit = mins >= 60 && mins % 60 === 0 ? 'hours' : 'mins';
+  const customVal = isPreset ? '' : (customUnit === 'hours' ? mins / 60 : mins);
+
+  const options = PRESET_MINUTES
+    .map(m => `<option value="${m}" ${isPreset && mins === m ? 'selected' : ''}>${formatDuration(m)}</option>`)
+    .join('');
+
   return `
     <form class="edit-form" data-edit-form="${task.id}">
       <input type="text" name="title" class="field-input" value="${escapeHTML(task.title)}" required maxlength="180" aria-label="Nazwa zadania">
       <div class="edit-row">
         <input type="text" name="firstStep" class="field-input" value="${escapeHTML(task.firstStep || '')}" placeholder="Pierwszy krok 2 min" maxlength="180" aria-label="Pierwszy krok">
         <select name="estMinutes" class="field-select" aria-label="Czas">
-          ${[5, 15, 30, 60].map(m => `<option value="${m}" ${Number(task.estMinutes) === m ? 'selected' : ''}>${m} min</option>`).join('')}
+          ${options}
+          <option value="custom" ${!isPreset ? 'selected' : ''}>Własny...</option>
         </select>
+        <div class="custom-time-group ${isPreset ? 'is-hidden' : ''}" data-edit-custom-wrap>
+          <input type="number" name="customVal" class="field-input custom-time-input mono" min="0.5" step="any" value="${customVal}" placeholder="np. 3" aria-label="Własna wartość czasu">
+          <select name="customUnit" class="field-select" aria-label="Jednostka czasu">
+            <option value="hours" ${customUnit === 'hours' ? 'selected' : ''}>godz.</option>
+            <option value="mins" ${customUnit === 'mins' ? 'selected' : ''}>min</option>
+          </select>
+        </div>
       </div>
       <div class="edit-actions">
         <button type="button" class="btn btn-ghost" data-action="cancel-edit">Anuluj</button>
@@ -45,7 +62,7 @@ export function renderNowCard(container, statusTag, task, todayCount) {
     <div class="now-title">${escapeHTML(task.title)}</div>
     ${stepBlock}
     <div class="now-meta">
-      <span class="tag">${Number(task.estMinutes) || 15} min</span>
+      <span class="tag">${formatDuration(task.estMinutes)}</span>
     </div>
     <div class="now-actions">
       <button type="button" class="btn btn-ok" data-action="complete" data-id="${task.id}"><i data-lucide="check"></i> Zrobione</button>
@@ -90,7 +107,7 @@ function buildTaskRow(task, zone, editId) {
         <div class="task-title">${escapeHTML(task.title)}</div>
         ${stepHtml}
         <div class="task-tags">
-          <span class="tag">${Number(task.estMinutes) || 15} min</span>
+          <span class="tag">${formatDuration(task.estMinutes)}</span>
         </div>
       </div>
       <div class="task-btns">${buttons}</div>

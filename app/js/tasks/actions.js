@@ -1,5 +1,6 @@
 // app/js/tasks/actions.js
 // Obsluga akcji uzytkownika na zadaniach (status, edycja inline, zmniejszanie progu)
+import { resolveDurationMinutes } from '../core/utils.js';
 import { dismissNotification } from '../notifications/notifications.js';
 import { addTask, updateTask, removeTask } from './store.js';
 
@@ -18,9 +19,12 @@ export async function submitNewTask(targetStatus, state, showFeedback) {
   const titleEl = document.getElementById('task-title');
   const stepEl = document.getElementById('task-step');
   const minsEl = document.getElementById('task-mins');
+  const customValEl = document.getElementById('task-custom-val');
+  const customUnitEl = document.getElementById('task-custom-unit');
   const title = titleEl?.value.trim() || '';
   if (!title) return;
 
+  const estMinutes = resolveDurationMinutes(minsEl?.value, customValEl?.value, customUnitEl?.value);
   const { todayTasks } = getBuckets(state.tasks);
   let finalStatus = targetStatus;
   if (finalStatus === 'today' && todayTasks.length >= MAX_TODAY) {
@@ -32,11 +36,16 @@ export async function submitNewTask(targetStatus, state, showFeedback) {
     await addTask({
       title,
       firstStep: stepEl?.value || '',
-      estMinutes: minsEl?.value || 15,
+      estMinutes,
       status: finalStatus
     });
     titleEl.value = '';
     if (stepEl) stepEl.value = '';
+    if (customValEl) customValEl.value = '';
+    if (minsEl && minsEl.value === 'custom') {
+      minsEl.value = '15';
+      document.getElementById('custom-time-wrap')?.classList.add('is-hidden');
+    }
     titleEl.focus();
   } catch (err) {
     showFeedback(`Błąd dodawania zadania: ${err.message}`, 'error');
@@ -90,7 +99,7 @@ export async function submitEditForm(form, state, renderAll, showFeedback) {
     await updateTask(id, {
       title,
       firstStep: String(fd.get('firstStep') || '').trim(),
-      estMinutes: Number(fd.get('estMinutes')) || 15
+      estMinutes: resolveDurationMinutes(fd.get('estMinutes'), fd.get('customVal'), fd.get('customUnit'))
     });
     state.editId = null;
     renderAll();

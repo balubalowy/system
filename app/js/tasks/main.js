@@ -75,6 +75,12 @@ function bindEvents() {
   });
   document.getElementById('btn-add-backlog')?.addEventListener('click', () => submitNewTask('backlog', state, showFeedback));
 
+  document.getElementById('task-mins')?.addEventListener('change', e => {
+    const isCustom = e.target.value === 'custom';
+    document.getElementById('custom-time-wrap')?.classList.toggle('is-hidden', !isCustom);
+    if (isCustom) document.getElementById('task-custom-val')?.focus();
+  });
+
   document.getElementById('btn-import-legacy')?.addEventListener('click', async () => {
     try {
       await importLegacyTasks(state.legacyItems);
@@ -106,6 +112,16 @@ function bindEvents() {
     if (!form) return;
     e.preventDefault();
     submitEditForm(form, state, renderAll, showFeedback);
+  });
+
+  root?.addEventListener('change', e => {
+    if (e.target.name !== 'estMinutes') return;
+    const form = e.target.closest('[data-edit-form]');
+    const wrap = form?.querySelector('[data-edit-custom-wrap]');
+    if (!wrap) return;
+    const isCustom = e.target.value === 'custom';
+    wrap.classList.toggle('is-hidden', !isCustom);
+    if (isCustom) wrap.querySelector('input[name="customVal"]')?.focus();
   });
 }
 

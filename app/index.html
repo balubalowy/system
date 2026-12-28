@@ -9,8 +9,8 @@
   <link rel="icon" type="image/png" href="icons/icon-512.png">
   <link rel="apple-touch-icon" href="icons/icon-512.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=22">
-  <link rel="stylesheet" href="css/tasks.css?v=22">
+  <link rel="stylesheet" href="css/base.css?v=23">
+  <link rel="stylesheet" href="css/tasks.css?v=23">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -80,8 +80,17 @@
           <option value="5">5 min</option>
           <option value="15" selected>15 min</option>
           <option value="30">30 min</option>
-          <option value="60">60 min</option>
+          <option value="60">1 godz.</option>
+          <option value="120">2 godz.</option>
+          <option value="custom">Własny...</option>
         </select>
+        <div id="custom-time-wrap" class="custom-time-group is-hidden">
+          <input type="number" id="task-custom-val" class="field-input custom-time-input mono" min="0.5" step="any" placeholder="np. 3" aria-label="Własna wartość czasu">
+          <select id="task-custom-unit" class="field-select" aria-label="Jednostka czasu">
+            <option value="hours" selected>godz.</option>
+            <option value="mins">min</option>
+          </select>
+        </div>
         <div class="capture-actions">
           <button type="submit" class="btn btn-primary" id="btn-add-today">Na dziś</button>
           <button type="button" class="btn" id="btn-add-backlog">Kolejka</button>
@@ -128,7 +137,7 @@
     </details>
   </main>
 
-  <script type="module" src="js/core/global.js?v=22"></script>
-  <script type="module" src="js/tasks/main.js?v=22"></script>
+  <script type="module" src="js/core/global.js?v=23"></script>
+  <script type="module" src="js/tasks/main.js?v=23"></script>
 </body>
 </html>
