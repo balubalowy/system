@@ -2,14 +2,6 @@
 // Renderowanie Pulpitu zadan: karta TERAZ, limit 3 Na dzis, kolejka i ukonczone
 import { escapeHTML } from '../core/utils.js';
 
-const ENERGY_LABEL = { low: 'Niska', mid: 'Średnia', high: 'Wysoka' };
-const ENERGY_RANK = { low: 1, mid: 2, high: 3 };
-
-function renderEnergyTag(energy) {
-  const key = ENERGY_LABEL[energy] ? energy : 'mid';
-  return `<span class="tag tag-${key}">${ENERGY_LABEL[key]}</span>`;
-}
-
 function renderInlineEditForm(task) {
   return `
     <form class="edit-form" data-edit-form="${task.id}">
@@ -18,11 +10,6 @@ function renderInlineEditForm(task) {
         <input type="text" name="firstStep" class="field-input" value="${escapeHTML(task.firstStep || '')}" placeholder="Pierwszy krok 2 min" maxlength="180" aria-label="Pierwszy krok">
         <select name="estMinutes" class="field-select" aria-label="Czas">
           ${[5, 15, 30, 60].map(m => `<option value="${m}" ${Number(task.estMinutes) === m ? 'selected' : ''}>${m} min</option>`).join('')}
-        </select>
-        <select name="energy" class="field-select" aria-label="Energia">
-          <option value="low" ${task.energy === 'low' ? 'selected' : ''}>Niska</option>
-          <option value="mid" ${task.energy === 'mid' ? 'selected' : ''}>Średnia</option>
-          <option value="high" ${task.energy === 'high' ? 'selected' : ''}>Wysoka</option>
         </select>
       </div>
       <div class="edit-actions">
@@ -33,7 +20,7 @@ function renderInlineEditForm(task) {
   `;
 }
 
-export function renderNowCard(container, statusTag, task, timerState, todayCount) {
+export function renderNowCard(container, statusTag, task, todayCount) {
   if (!container) return;
   if (!task) {
     if (statusTag) statusTag.textContent = 'Wolne';
@@ -49,30 +36,16 @@ export function renderNowCard(container, statusTag, task, timerState, todayCount
     return;
   }
 
-  if (statusTag) statusTag.textContent = timerState.running ? 'W toku' : 'Aktywne';
+  if (statusTag) statusTag.textContent = 'Aktywne';
   const stepBlock = task.firstStep
     ? `<div class="now-step"><span class="now-step-lbl">Pierwszy krok (2 min)</span>${escapeHTML(task.firstStep)}</div>`
-    : `<div class="now-step"><span class="now-step-lbl">Pierwszy krok</span>Otwórz potrzebne narzędzie i pracuj 5 minut bez oceniania efektu.</div>`;
-
-  const presets = [5, 15, 25].map(m => {
-    const active = timerState.presetMinutes === m ? 'is-active' : '';
-    return `<button type="button" class="seg-item ${active}" data-action="timer-preset" data-mins="${m}">${m}m</button>`;
-  }).join('');
+    : `<div class="now-step"><span class="now-step-lbl">Pierwszy krok</span>Otwórz potrzebne narzędzie i zacznij od najprostszego kroku.</div>`;
 
   container.innerHTML = `
     <div class="now-title">${escapeHTML(task.title)}</div>
     ${stepBlock}
     <div class="now-meta">
       <span class="tag">${Number(task.estMinutes) || 15} min</span>
-      ${renderEnergyTag(task.energy)}
-    </div>
-    <div class="timer-bar">
-      <span id="timer-display" class="timer-display ${timerState.running ? 'is-running' : ''}">${timerState.formatted}</span>
-      <div class="timer-controls">
-        <div class="seg" role="group" aria-label="Długość bloku">${presets}</div>
-        <button type="button" class="btn btn-primary" data-action="timer-toggle">${timerState.running ? 'Pauza' : 'Start'}</button>
-        <button type="button" class="btn btn-ghost" data-action="timer-reset">Reset</button>
-      </div>
     </div>
     <div class="now-actions">
       <button type="button" class="btn btn-ok" data-action="complete" data-id="${task.id}"><i data-lucide="check"></i> Zrobione</button>
@@ -118,7 +91,6 @@ function buildTaskRow(task, zone, editId) {
         ${stepHtml}
         <div class="task-tags">
           <span class="tag">${Number(task.estMinutes) || 15} min</span>
-          ${renderEnergyTag(task.energy)}
         </div>
       </div>
       <div class="task-btns">${buttons}</div>
@@ -139,24 +111,14 @@ export function renderTodayList(container, countTag, tasks, editId) {
   container.innerHTML = tasks.map(t => buildTaskRow(t, 'today', editId)).join('');
 }
 
-export function renderBacklogList(container, countTag, tasks, filterMode, currentEnergy, editId) {
+export function renderBacklogList(container, countTag, tasks, editId) {
   if (!container) return;
-  const maxRank = ENERGY_RANK[currentEnergy] || 2;
-  const filtered = filterMode === 'match'
-    ? tasks.filter(t => (ENERGY_RANK[t.energy] || 2) <= maxRank)
-    : tasks;
-
-  if (countTag) {
-    countTag.textContent = filterMode === 'match' ? `${filtered.length} / ${tasks.length}` : String(tasks.length);
-  }
-  if (filtered.length === 0) {
-    const msg = tasks.length === 0
-      ? 'Kolejka jest pusta.'
-      : 'Brak zadań w kolejce dla wybranego poziomu energii. Przełącz filtr na Wszystkie.';
-    container.innerHTML = `<div class="empty-cell">${msg}</div>`;
+  if (countTag) countTag.textContent = String(tasks.length);
+  if (tasks.length === 0) {
+    container.innerHTML = '<div class="empty-cell">Kolejka jest pusta.</div>';
     return;
   }
-  container.innerHTML = filtered.map(t => buildTaskRow(t, 'backlog', editId)).join('');
+  container.innerHTML = tasks.map(t => buildTaskRow(t, 'backlog', editId)).join('');
 }
 
 export function renderDoneList(container, countTag, tasks) {

@@ -1,17 +1,6 @@
 // app/js/tasks/store.js
-// Warstwa danych Firebase RTDB dla zadan (tasks_v2), energii i sesji skupienia
+// Warstwa danych Firebase RTDB dla zadan (tasks_v2) + jednorazowy import z legacy inbox
 import { db, USER_NODE } from '../core/firebase.js';
-import { getTodayStr } from '../core/utils.js';
-
-const ENERGY_TO_NUM = { low: 2, mid: 5, high: 8 };
-const LEGACY_ENERGY = { priority: 'high', admin: 'mid', light: 'low', sensory: 'low' };
-
-function numToEnergy(val) {
-  if (typeof val !== 'number') return 'mid';
-  if (val <= 3) return 'low';
-  if (val >= 7) return 'high';
-  return 'mid';
-}
 
 function normalizeTaskList(raw) {
   if (!raw || typeof raw !== 'object') return [];
@@ -27,41 +16,11 @@ export function subscribeTasks(onData, onError) {
   return () => ref.off('value', handleVal);
 }
 
-export function subscribeDayMeta(onEnergy, onFocus, onError) {
-  const today = getTodayStr();
-  const energyRef = db.ref(`${USER_NODE}energy/${today}`);
-  const focusRef = db.ref(`${USER_NODE}focus_sessions/${today}`);
-
-  const handleEnergy = snap => {
-    const val = snap.val();
-    if (val !== null) onEnergy(numToEnergy(val));
-  };
-
-  const handleFocus = snap => {
-    const raw = snap.val() || {};
-    const total = Object.values(raw).reduce((sum, s) => sum + (Number(s?.minutes) || 0), 0);
-    onFocus(total);
-  };
-
-  energyRef.on('value', handleEnergy, onError);
-  focusRef.on('value', handleFocus, onError);
-  return () => {
-    energyRef.off('value', handleEnergy);
-    focusRef.off('value', handleFocus);
-  };
-}
-
-export async function saveEnergyLevel(level) {
-  const num = ENERGY_TO_NUM[level] || 5;
-  await db.ref(`${USER_NODE}energy/${getTodayStr()}`).set(num);
-}
-
-export async function addTask({ title, firstStep, estMinutes, energy, status }) {
+export async function addTask({ title, firstStep, estMinutes, status }) {
   const payload = {
     title: title.trim(),
     firstStep: (firstStep || '').trim(),
     estMinutes: Number(estMinutes) || 15,
-    energy: energy || 'mid',
     status: status || 'today',
     createdAt: Date.now(),
     updatedAt: Date.now()
@@ -80,16 +39,6 @@ export async function removeTask(id) {
   await db.ref(`${USER_NODE}tasks_v2/${id}`).remove();
 }
 
-export async function logFocusMinutes(taskId, title, minutes) {
-  const mins = Math.max(1, Math.round(Number(minutes) || 0));
-  await db.ref(`${USER_NODE}focus_sessions/${getTodayStr()}`).push({
-    taskId: taskId || '',
-    title: title || 'Fokus',
-    minutes: mins,
-    endedAt: new Date().toISOString()
-  });
-}
-
 function parseLegacyBlock(obj, isActive) {
   const items = [];
   if (!obj || typeof obj !== 'object') return items;
@@ -102,7 +51,6 @@ function parseLegacyBlock(obj, isActive) {
         title: clean,
         firstStep: '',
         estMinutes: cat === 'sensory' || cat === 'light' ? 15 : 30,
-        energy: LEGACY_ENERGY[cat] || 'mid',
         wasActive: isActive
       });
     });
@@ -134,7 +82,6 @@ export async function importLegacyTasks(items) {
       title: item.title,
       firstStep: '',
       estMinutes: item.estMinutes,
-      energy: item.energy,
       status,
       createdAt: Date.now() + idx,
       updatedAt: Date.now()

@@ -9,8 +9,8 @@
   <link rel="icon" type="image/png" href="icons/icon-512.png">
   <link rel="apple-touch-icon" href="icons/icon-512.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=21">
-  <link rel="stylesheet" href="css/tasks.css?v=21">
+  <link rel="stylesheet" href="css/base.css?v=22">
+  <link rel="stylesheet" href="css/tasks.css?v=22">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -49,19 +49,11 @@
   </header>
 
   <main class="tasks-shell" id="tasks-root">
-    <!-- Pasek energii i wyniku dnia -->
-    <section class="day-bar" aria-label="Stan energii i postęp dnia">
-      <div class="day-energy-group">
-        <span class="day-label">Energia</span>
-        <div class="seg" id="energy-selector" role="group" aria-label="Poziom energii">
-          <button type="button" class="seg-item" data-energy="low">Niska</button>
-          <button type="button" class="seg-item is-active" data-energy="mid">Średnia</button>
-          <button type="button" class="seg-item" data-energy="high">Wysoka</button>
-        </div>
-      </div>
+    <!-- Pasek daty i wyniku dnia -->
+    <section class="day-bar" aria-label="Postęp dnia">
+      <span class="day-label mono" id="today-date">-</span>
       <div class="day-stats">
-        <span>Dziś: <strong id="stat-done-today">0</strong></span>
-        <span>Focus: <strong id="stat-focus-today">0 min</strong></span>
+        <span>Dziś zrobione: <strong id="stat-done-today">0</strong></span>
       </div>
     </section>
 
@@ -90,11 +82,6 @@
           <option value="30">30 min</option>
           <option value="60">60 min</option>
         </select>
-        <select id="task-energy" class="field-select" aria-label="Wymagana energia">
-          <option value="low">Energia: Niska</option>
-          <option value="mid" selected>Energia: Średnia</option>
-          <option value="high">Energia: Wysoka</option>
-        </select>
         <div class="capture-actions">
           <button type="submit" class="btn btn-primary" id="btn-add-today">Na dziś</button>
           <button type="button" class="btn" id="btn-add-backlog">Kolejka</button>
@@ -105,7 +92,7 @@
     <!-- Sekcja TERAZ: 1 aktywne zadanie -->
     <section class="task-section now-section" aria-label="Aktualne zadanie">
       <div class="section-head">
-        <h2>Teraz (1 fokus)</h2>
+        <h2>Teraz</h2>
         <span class="count-tag" id="now-status-tag">Oczekuje</span>
       </div>
       <div class="now-body" id="now-container">
@@ -122,19 +109,12 @@
       <div class="task-list" id="today-list"></div>
     </section>
 
-    <!-- Sekcja KOLEJKA (zwijana, z filtrem energii) -->
+    <!-- Sekcja KOLEJKA (zwijana) -->
     <details class="task-section fold-section" id="backlog-details">
       <summary class="section-head">
         <h2>Kolejka</h2>
         <span class="count-tag" id="backlog-count-tag">0</span>
       </summary>
-      <div class="fold-toolbar">
-        <span class="day-label">Filtr</span>
-        <div class="seg" id="backlog-filter" role="group" aria-label="Filtr kolejki">
-          <button type="button" class="seg-item is-active" data-filter="match">Pasujące do energii</button>
-          <button type="button" class="seg-item" data-filter="all">Wszystkie</button>
-        </div>
-      </div>
       <div class="task-list" id="backlog-list"></div>
     </details>
 
@@ -148,7 +128,7 @@
     </details>
   </main>
 
-  <script type="module" src="js/core/global.js?v=21"></script>
-  <script type="module" src="js/tasks/main.js?v=21"></script>
+  <script type="module" src="js/core/global.js?v=22"></script>
+  <script type="module" src="js/tasks/main.js?v=22"></script>
 </body>
 </html>

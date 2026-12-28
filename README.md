@@ -6,7 +6,7 @@ B-Core is a lightweight, single-user Progressive Web App (PWA) designed for low-
 
 ## Modules
 
-- **Tasks Dashboard (`app/index.html`)**: single-column monochrome workspace built around one active task (`Teraz`) with an inline focus timer (`5m` / `15m` / `25m`), a strict limit of 3 daily tasks (`Na dziś`), a 3-state energy filter (`Niska` / `Średnia` / `Wysoka`), inline quick capture with a 2-minute first step, and collapsible backlog and completed lists.
+- **Tasks Dashboard (`app/index.html`)**: single-column monochrome workspace built around one active task (`Teraz`), a strict limit of 3 daily tasks (`Na dziś`), inline quick capture with a 2-minute first step, and collapsible backlog and completed lists.
 - **Budget & Investments (`app/budget.html`)**: income, expenses, investment portfolio balances, automatic recurring transaction rollover, cash-flow projection chart (1M to 10Y horizon), and a deferred wishlist.
 
 ## Tech stack
@@ -55,12 +55,12 @@ graph TD
 │   ├── sw.js                       # Service Worker (FCM push handler)
 │   ├── css/
 │   │   ├── base.css                # Monochrome tokens, topbar, controls, modals
-│   │   ├── tasks.css               # Tasks dashboard and inline focus timer layout
+│   │   ├── tasks.css               # Tasks dashboard layout
 │   │   ├── budget.css              # Budget grid, tables, wishlist styling
 │   │   └── login.css               # Login view styling
 │   └── js/
 │       ├── core/                   # firebase.js, global.js, login.js, utils.js
-│       ├── tasks/                  # store.js, timer.js, render.js, main.js
+│       ├── tasks/                  # store.js, render.js, actions.js, main.js
 │       ├── budget/                 # budget.js, actions.js, calculations.js, chart.js,
 │       │                           # constants.js, summary_view.js, transaction_view.js, wishlist.js
 │       └── notifications/          # notifications.js, settings.js
